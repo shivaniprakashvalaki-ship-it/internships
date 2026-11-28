@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <div class="card card-body p-4 p-md-5">
+    <h1 class="h2 mb-4">{{ title }}</h1>
+    {% for p in paras %}<p class="{% if not loop.last %}mb-3{% else %}mb-0{% endif %}">{{ p }}</p>{% endfor %}
+  </div>
+</div></div>
+{% endblock %}

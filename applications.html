@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My applications{% endblock %}
+{% block content %}
+<h2 class="mb-1">My applications</h2>
+<p class="text-muted mb-4">Only applications submitted through CareerConnect are tracked here.</p>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th class="ps-4">Opportunity</th><th>Company</th><th>Applied on</th><th>Status</th><th></th></tr></thead>
+<tbody>
+{% for a in apps %}
+<tr><td class="ps-4"><a class="fw-semibold" href="{{ url_for('detail', pk=a.oid) }}">{{ a.title }}</a></td><td>{{ a.company_name }}</td><td>{{ a.created[:10] }}</td>
+<td><span class="badge bg-{{ STATUS_COLOR[a.status] }}">{{ APP_STATUS[a.status] }}</span></td>
+<td class="text-end pe-4">{% if a.status not in ('selected', 'rejected', 'withdrawn') %}
+<form method="post" action="{{ url_for('withdraw', pk=a.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn btn-sm btn-outline-danger">Withdraw</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="text-center text-muted py-5">No applications yet. <a href="{{ url_for('recommended') }}">See what fits you</a>.</td></tr>
+{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CareerConnect{% endblock %} | CareerConnect</title>
+<meta name="description" content="Internships and entry-level jobs from verified companies, with clear eligibility and a skill match score.">
+<meta name="theme-color" content="#4f46e5">
+<meta property="og:title" content="CareerConnect - internships and first jobs for students">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M20 24h24a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V28a4 4 0 0 1 4-4zm8 0v-3a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v3' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--bs-primary:#4f46e5;--bs-primary-rgb:79,70,229;--bs-link-color:#4f46e5;--bs-link-color-rgb:79,70,229;--bs-link-hover-color:#4338ca;
+--bs-body-font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--bs-body-bg:#f6f7fb;--bs-body-color:#1f2937;--bs-border-radius:.75rem;
+--cc-ink:#111827;--cc-muted:#6b7280;--cc-line:#e5e7eb}
+body{-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{letter-spacing:-.02em;font-weight:700;color:var(--cc-ink)}
+a{text-decoration:none}
+.btn{font-weight:600;border-radius:.65rem}
+.btn-primary{--bs-btn-bg:#4f46e5;--bs-btn-border-color:#4f46e5;--bs-btn-hover-bg:#4338ca;--bs-btn-hover-border-color:#4338ca;--bs-btn-active-bg:#3730a3;--bs-btn-active-border-color:#3730a3;--bs-btn-disabled-bg:#4f46e5;--bs-btn-disabled-border-color:#4f46e5}
+.btn-outline-primary{--bs-btn-color:#4f46e5;--bs-btn-border-color:#4f46e5;--bs-btn-hover-bg:#4f46e5;--bs-btn-hover-border-color:#4f46e5;--bs-btn-active-bg:#4338ca;--bs-btn-active-border-color:#4338ca}
+.form-control,.form-select{border-radius:.65rem;border-color:var(--cc-line);padding:.6rem .85rem}
+.form-control:focus,.form-select:focus{border-color:#818cf8;box-shadow:0 0 0 .2rem rgba(79,70,229,.15)}
+.card{border:1px solid var(--cc-line);border-radius:1rem;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card-hover{transition:transform .15s,box-shadow .15s,border-color .15s}
+.card-hover:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,24,40,.09);border-color:#c7d2fe}
+.cc-nav{background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--cc-line)}
+.cc-brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.25rem;color:var(--cc-ink)!important;letter-spacing:-.03em}
+.cc-logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}
+.cc-nav .nav-link{color:#374151;font-weight:500;padding:.5rem .8rem;border-radius:.5rem}
+.cc-nav .nav-link:hover,.cc-nav .nav-link.active{color:#4f46e5;background:#eef2ff}
+.cc-avatar{width:30px;height:30px;border-radius:50%;background:#e0e7ff;color:#4338ca;font-weight:700;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center}
+.cc-hero{background:radial-gradient(1200px 400px at 85% -10%,rgba(167,139,250,.55),transparent 60%),radial-gradient(800px 380px at 0% 110%,rgba(56,189,248,.35),transparent 60%),linear-gradient(135deg,#312e81,#4f46e5 55%,#7c3aed);color:#fff;padding:4rem 0 6.5rem}
+.cc-hero h1{color:#fff;font-weight:800;font-size:clamp(2rem,4.5vw,3.25rem);line-height:1.1}
+.cc-hero .lead{color:rgba(255,255,255,.85);max-width:640px}
+.cc-search{background:#fff;border-radius:1rem;padding:.6rem;box-shadow:0 20px 40px rgba(17,24,39,.25)}
+.cc-search .form-control,.cc-search .form-select{border:0;background:transparent;box-shadow:none!important}
+.cc-search .col-md+.col-md,.cc-search .col-md-3+.col-md-3{border-left:1px solid var(--cc-line)}
+.cc-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .8rem;border-radius:999px;font-size:.85rem;font-weight:500;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.cc-chip:hover{background:rgba(255,255,255,.28);color:#fff}
+.cc-stats{margin-top:-3.2rem;position:relative;z-index:2}
+.cc-stat{text-align:center;padding:1.1rem}
+.cc-stat .n{font-size:1.9rem;font-weight:800;color:#4f46e5;line-height:1}
+.cc-co{width:48px;height:48px;border-radius:12px;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cc-co.lg{width:64px;height:64px;font-size:1.3rem;border-radius:16px}
+.cc-meta{color:var(--cc-muted);font-size:.88rem}
+.cc-meta i{margin-right:.25rem}
+.cc-skill{display:inline-block;padding:.15rem .6rem;border-radius:999px;background:#eef2ff;color:#4338ca;font-size:.78rem;font-weight:500;margin:0 .3rem .3rem 0}
+.cc-step{width:44px;height:44px;border-radius:12px;background:#eef2ff;color:#4f46e5;font-size:1.3rem;display:inline-flex;align-items:center;justify-content:center;margin-bottom:.8rem}
+.cc-cta{background:linear-gradient(135deg,#111827,#312e81);color:#fff;border-radius:1.25rem}
+.cc-cta h3{color:#fff}
+.cc-auth{max-width:440px;margin:2rem auto}
+.table{--bs-table-bg:transparent}
+.table thead th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--cc-muted);font-weight:600;border-bottom-width:1px}
+.page-link{border-radius:.5rem!important;margin:0 .15rem;color:#4f46e5}
+.page-item.active .page-link{background:#4f46e5;border-color:#4f46e5}
+.cc-footer{background:#0f172a;color:#94a3b8;margin-top:4rem}
+.cc-footer h6{color:#fff;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.cc-footer a{color:#94a3b8}.cc-footer a:hover{color:#fff}
+.cc-footer .cc-brand{color:#fff!important}
+.alert{border-radius:.85rem;border:0}
+@media (max-width:767.98px){.cc-search .col-md+.col-md,.cc-search .col-md-3+.col-md-3{border-left:0;border-top:1px solid var(--cc-line)}.cc-hero{padding:2.5rem 0 5.5rem}}
+</style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg cc-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand cc-brand" href="{{ url_for('home') }}"><span class="cc-logo"><i class="bi bi-briefcase-fill"></i></span>CareerConnect</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ccNav" aria-controls="ccNav" aria-expanded="false" aria-label="Toggle navigation"><i class="bi bi-list fs-2"></i></button>
+    <div class="collapse navbar-collapse" id="ccNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">Browse</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'career_guide' %}active{% endif %}" href="{{ url_for('career_guide') }}">Career guide</a></li>
+        {% if user and user.role == 'student' %}
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'recommended' %}active{% endif %}" href="{{ url_for('recommended') }}">Recommended</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'saved' %}active{% endif %}" href="{{ url_for('saved') }}">Saved</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'my_applications' %}active{% endif %}" href="{{ url_for('my_applications') }}">Applications</a></li>
+        {% elif user and user.role == 'recruiter' %}
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'listings' %}active{% endif %}" href="{{ url_for('listings') }}">My listings</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('post_opportunity') }}">Post a job</a></li>
+        {% elif user and user.role == 'admin' %}
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'admin_home' %}active{% endif %}" href="{{ url_for('admin_home') }}">Admin panel</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('page', slug='about') }}">About</a></li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+      {% if user %}
+        <div class="dropdown">
+          <button class="btn btn-light border d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="cc-avatar">{{ user.name|initials }}</span><span class="d-none d-md-inline">{{ user.name }}</span><i class="bi bi-chevron-down small"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-item-text small text-muted text-capitalize">{{ user.role }} account</span></li>
+            {% if user.role == 'student' %}
+              <li><a class="dropdown-item" href="{{ url_for('student_profile') }}"><i class="bi bi-person me-2"></i>My profile</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('resume') }}"><i class="bi bi-file-earmark-pdf me-2"></i>My resume</a></li>
+            {% elif user.role == 'recruiter' %}
+              <li><a class="dropdown-item" href="{{ url_for('company_edit') }}"><i class="bi bi-building me-2"></i>Company profile</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Log out</button></form></li>
+          </ul>
+        </div>
+      {% else %}
+        <a class="btn btn-link text-dark fw-semibold" href="{{ url_for('login') }}">Log in</a>
+        <a class="btn btn-primary" href="{{ url_for('register') }}">Sign up free</a>
+      {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+{% block hero %}{% endblock %}
+<main class="container py-4 flex-grow-1">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="cc-footer pt-5 pb-4">
+  <div class="container">
+    <div class="row g-4 pb-4">
+      <div class="col-lg-4">
+        <a class="navbar-brand cc-brand mb-3 d-inline-flex" href="{{ url_for('home') }}"><span class="cc-logo"><i class="bi bi-briefcase-fill"></i></span>CareerConnect</a>
+        <p class="small mb-0">Internships and entry-level jobs from verified companies, with clear eligibility and a skill match score.</p>
+      </div>
+      <div class="col-6 col-lg-2"><h6 class="mb-3">Students</h6><ul class="list-unstyled small">
+        <li class="mb-2"><a href="{{ url_for('home') }}">Browse opportunities</a></li>
+        <li class="mb-2"><a href="{{ url_for('career_guide') }}">Career guide</a></li>
+        <li class="mb-2"><a href="{{ url_for('register') if not user else url_for('dashboard') }}">{{ 'Create account' if not user else 'My dashboard' }}</a></li></ul></div>
+      <div class="col-6 col-lg-2"><h6 class="mb-3">Recruiters</h6><ul class="list-unstyled small">
+        <li class="mb-2"><a href="{{ url_for('register') if not user else url_for('dashboard') }}">Post a listing</a></li>
+        <li class="mb-2"><a href="{{ url_for('page', slug='terms') }}">Posting rules</a></li></ul></div>
+      <div class="col-6 col-lg-2"><h6 class="mb-3">Company</h6><ul class="list-unstyled small">
+        <li class="mb-2"><a href="{{ url_for('page', slug='about') }}">About</a></li>
+        <li class="mb-2"><a href="{{ url_for('page', slug='privacy') }}">Privacy</a></li>
+        <li class="mb-2"><a href="{{ url_for('page', slug='terms') }}">Terms</a></li>
+        {% if CONTACT_EMAIL %}<li class="mb-2"><a href="mailto:{{ CONTACT_EMAIL }}">Contact</a></li>{% endif %}</ul></div>
+      <div class="col-6 col-lg-2"><h6 class="mb-3">Built with</h6><ul class="list-unstyled small">
+        <li class="mb-2"><a href="https://supabase.com" target="_blank" rel="noopener noreferrer">Supabase Storage</a></li>
+        <li class="mb-2"><a href="https://flask.palletsprojects.com" target="_blank" rel="noopener noreferrer">Flask</a></li></ul></div>
+    </div>
+    <div class="border-top border-secondary border-opacity-25 pt-3 small d-flex flex-wrap justify-content-between gap-2">
+      <span>&copy; {{ year }} CareerConnect. All rights reserved.</span>
+      <span>Listings marked <span class="badge bg-warning text-dark">Sample</span> are demonstration data, not real vacancies.</span>
+    </div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

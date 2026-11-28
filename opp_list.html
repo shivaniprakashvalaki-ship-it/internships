@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% macro card(o) %}
+<div class="card mb-3 card-hover position-relative"><div class="card-body p-3 p-md-4 d-flex gap-3">
+  <span class="cc-co" style="background:hsl({{ o.company_name|hue }},62%,44%)">{{ o.company_name|initials }}</span>
+  <div class="flex-grow-1 min-w-0">
+    <div class="d-flex justify-content-between gap-2 flex-wrap">
+      <div>
+        <h5 class="mb-0"><a class="stretched-link text-reset" href="{{ url_for('detail', pk=o.id) }}">{{ o.title }}</a>
+          {% if o.is_sample %}<span class="badge bg-warning text-dark align-middle ms-1">Sample</span>{% endif %}</h5>
+        <div class="cc-meta mt-1">{{ o.company_name }} <i class="bi bi-patch-check-fill text-success ms-1" title="Verified company"></i></div>
+      </div>
+      {% if o.score is defined %}
+      <div class="text-end"><span class="badge bg-primary fs-6">{{ o.score }}% match</span><br>
+        {% if o.eligible %}<span class="badge bg-success mt-1">Eligible</span>{% else %}<span class="badge bg-secondary mt-1">Not eligible</span>{% endif %}</div>
+      {% endif %}
+    </div>
+    <div class="cc-meta mt-2 d-flex flex-wrap gap-3">
+      <span><i class="bi bi-lightning-charge-fill"></i>{{ KINDS[o.kind] }}</span>
+      <span><i class="bi bi-laptop"></i>{{ MODES[o.work_mode] }}</span>
+      {% if o.location %}<span><i class="bi bi-geo-alt-fill"></i>{{ o.location }}</span>{% endif %}
+      {% if o.stipend %}<span><i class="bi bi-cash-coin"></i>{{ o.stipend }}</span>{% endif %}
+      <span class="{% if o.deadline|urgent %}text-danger fw-semibold{% endif %}"><i class="bi bi-clock"></i>{{ o.deadline|days_left }} &middot; {{ o.deadline }}</span>
+    </div>
+    <div class="mt-2">{% for sk in o.skills.split(',') %}{% if sk.strip() %}<span class="cc-skill">{{ sk.strip() }}</span>{% endif %}{% endfor %}</div>
+  </div>
+</div></div>
+{% endmacro %}
+
+{% block hero %}
+{% if show_hero %}
+<section class="cc-hero">
+  <div class="container">
+    <span class="cc-chip mb-3"><i class="bi bi-shield-check"></i> Every company is verified by an admin</span>
+    <h1 class="mb-3">Find internships and first jobs that actually fit you</h1>
+    <p class="lead mb-4">Clear eligibility, a match score based on your skills, and one place to track every application.</p>
+    <form class="cc-search row g-0 align-items-center" method="get" action="{{ url_for('home') }}">
+      <div class="col-md d-flex align-items-center ps-2"><i class="bi bi-search text-muted"></i><input class="form-control" name="q" placeholder="Skill, title or company" aria-label="Search"></div>
+      <div class="col-md d-flex align-items-center ps-2"><i class="bi bi-geo-alt text-muted"></i><input class="form-control" name="location" placeholder="City or Remote" aria-label="Location"></div>
+      <div class="col-md-3"><select class="form-select" name="kind" aria-label="Type"><option value="">Internships &amp; jobs</option>
+        {% for k, l in KINDS.items() %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-md-auto p-1"><button class="btn btn-primary w-100 px-4 py-2">Search</button></div>
+    </form>
+    <div class="d-flex flex-wrap gap-2 mt-4 align-items-center">
+      <span class="small opacity-75">Popular:</span>
+      {% for t in ['Python','Java','Web','Data','Marketing','Design','Accounts'] %}<a class="cc-chip" href="{{ url_for('home', q=t) }}">{{ t }}</a>{% endfor %}
+      <a class="cc-chip" href="{{ url_for('home', mode='remote') }}"><i class="bi bi-wifi"></i> Remote</a>
+    </div>
+  </div>
+</section>
+<div class="container cc-stats"><div class="row g-3">
+  <div class="col-4"><div class="card cc-stat"><div class="n">{{ stats.live }}</div><div class="cc-meta">Live opportunities</div></div></div>
+  <div class="col-4"><div class="card cc-stat"><div class="n">{{ stats.companies }}</div><div class="cc-meta">Verified companies</div></div></div>
+  <div class="col-4"><div class="card cc-stat"><div class="n">{{ stats.students }}</div><div class="cc-meta">Students registered</div></div></div>
+</div></div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if show_hero %}
+<section class="py-4">
+  <h2 class="text-center mb-1">How it works</h2>
+  <p class="text-center text-muted mb-4">Three steps from sign-up to application.</p>
+  <div class="row g-3">
+    <div class="col-md-4"><div class="card card-body h-100 card-hover"><span class="cc-step"><i class="bi bi-person-lines-fill"></i></span><h5>1. Build your profile</h5><p class="mb-0 text-muted">Add your degree, skills and preferred city once, and upload your resume as a PDF.</p></div></div>
+    <div class="col-md-4"><div class="card card-body h-100 card-hover"><span class="cc-step"><i class="bi bi-bullseye"></i></span><h5>2. See your match</h5><p class="mb-0 text-muted">Every listing shows whether you are eligible, your match percentage and the skills you are missing.</p></div></div>
+    <div class="col-md-4"><div class="card card-body h-100 card-hover"><span class="cc-step"><i class="bi bi-send-check"></i></span><h5>3. Apply and track</h5><p class="mb-0 text-muted">Apply in one click and follow your application from Applied to Selected.</p></div></div>
+  </div>
+</section>
+<section class="py-4">
+  <div class="d-flex justify-content-between align-items-end mb-3"><h2 class="mb-0">Browse by field</h2><a href="{{ url_for('career_guide') }}" class="small fw-semibold">Full career guide <i class="bi bi-arrow-right"></i></a></div>
+  <div class="row g-3">
+    {% for role, skills, tip in CAREER_GUIDE %}
+    <div class="col-6 col-md-3"><a class="card card-body card-hover h-100 text-reset" href="{{ url_for('home', q=skills.split(',')[0].strip()) }}"><div class="fw-semibold">{{ role }}</div><div class="cc-meta text-truncate">{{ skills }}</div></a></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-end mb-3 mt-3"><h2 class="mb-0">{{ title }}</h2>
+  {% if show_filters and not show_hero %}<span class="cc-meta">{{ items|length }} shown</span>{% endif %}</div>
+{% if show_filters and not show_hero %}
+<form class="card card-body mb-4" method="get" action="{{ url_for('home') }}"><div class="row g-2">
+  <div class="col-md-4"><input class="form-control" name="q" placeholder="Skill, title, company" value="{{ request.args.get('q', '') }}"></div>
+  <div class="col-md-2"><select class="form-select" name="kind"><option value="">Any type</option>
+    {% for k, l in KINDS.items() %}<option value="{{ k }}" {% if request.args.get('kind') == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="mode"><option value="">Any mode</option>
+    {% for k, l in MODES.items() %}<option value="{{ k }}" {% if request.args.get('mode') == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" name="location" placeholder="Location" value="{{ request.args.get('location', '') }}"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</div></form>
+{% endif %}
+{% for o in items %}{{ card(o) }}
+{% else %}
+<div class="card card-body text-center py-5"><div class="display-6 mb-2"><i class="bi bi-search text-muted"></i></div><h5>Nothing matches yet</h5>
+  <p class="text-muted mb-3">Try a different keyword, or clear the filters.</p><div><a class="btn btn-primary" href="{{ url_for('home') }}">Clear filters</a></div></div>
+{% endfor %}
+{% if pages and pages > 1 %}
+<nav aria-label="Pages" class="mt-4"><ul class="pagination justify-content-center">
+  <li class="page-item {% if page <= 1 %}disabled{% endif %}"><a class="page-link" href="{{ url_for('home', page=page-1, **params) if page > 1 else '#' }}">&laquo; Previous</a></li>
+  <li class="page-item active"><span class="page-link">Page {{ page }} of {{ pages }}</span></li>
+  <li class="page-item {% if page >= pages %}disabled{% endif %}"><a class="page-link" href="{{ url_for('home', page=page+1, **params) if page < pages else '#' }}">Next &raquo;</a></li>
+</ul></nav>
+{% endif %}
+{% if show_hero %}
+<section class="cc-cta p-4 p-md-5 mt-5"><div class="row align-items-center g-3">
+  <div class="col-md-8"><h3 class="mb-2">Hiring freshers?</h3><p class="mb-0 opacity-75">Register your company, get verified, and reach students whose degree and skills already match your requirements.</p></div>
+  <div class="col-md-4 text-md-end">{% if not user %}<a class="btn btn-light btn-lg" href="{{ url_for('register') }}">Post an opportunity</a>
+    {% elif user.role == 'recruiter' %}<a class="btn btn-light btn-lg" href="{{ url_for('post_opportunity') }}">Post an opportunity</a>{% endif %}</div>
+</div></section>
+{% endif %}
+{% endblock %}

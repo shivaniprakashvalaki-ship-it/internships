@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My listings{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><h2 class="mb-0">My listings</h2><div class="text-muted">{{ company.name }}
+    {% if company.verified %}<span class="badge text-bg-success ms-1"><i class="bi bi-patch-check-fill"></i> Verified</span>{% else %}<span class="badge text-bg-warning ms-1">Awaiting verification</span>{% endif %}</div></div>
+  <a class="btn btn-primary" href="{{ url_for('post_opportunity') }}"><i class="bi bi-plus-lg me-1"></i>Post opportunity</a>
+</div>
+{% if not company.verified %}<div class="alert alert-warning">Your company <b>{{ company.name }}</b> is awaiting admin verification. Complete your <a href="{{ url_for('company_edit') }}">company profile</a> (website and description) so it can be reviewed. You cannot post until it is verified.</div>{% endif %}
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th class="ps-4">Title</th><th>Status</th><th>Deadline</th><th>Applicants</th><th></th></tr></thead>
+<tbody>
+{% for o in items %}
+<tr><td class="ps-4 fw-semibold">{{ o.title }}</td><td><span class="badge bg-{{ LISTING_COLOR[o.status] }}">{{ o.status|capitalize }}</span></td><td>{{ o.deadline }}</td><td>{{ o.n }}</td>
+<td class="pe-4"><div class="d-flex gap-1 justify-content-end">
+<a class="btn btn-sm btn-outline-primary" href="{{ url_for('applicants', pk=o.id) }}">Applicants</a>
+<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('post_opportunity', pk=o.id) }}">Edit</a>
+{% if o.status != 'closed' %}<form method="post" action="{{ url_for('close_listing', pk=o.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn btn-sm btn-outline-danger">Close</button></form>{% endif %}
+</div></td></tr>
+{% else %}<tr><td colspan="5" class="text-center text-muted py-5">No listings yet.</td></tr>
+{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

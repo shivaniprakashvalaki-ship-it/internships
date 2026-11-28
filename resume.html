@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My resume{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+<h2 class="mb-3">My resume</h2>
+{% if p.resume_path %}<div class="alert alert-success"><i class="bi bi-check-circle-fill me-1"></i>A resume is on file. <a href="{{ url_for('resume_download') }}" target="_blank" rel="noopener">View it</a>. Uploading a new file replaces it.</div>
+{% else %}<div class="alert alert-secondary">No resume uploaded yet.</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="card card-body p-4">
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  <div class="mb-3"><label class="form-label fw-semibold small" for="resume">PDF file (max 2 MB)</label>
+    <input class="form-control" type="file" name="resume" id="resume" accept="application/pdf,.pdf" required></div>
+  <button class="btn btn-primary">Upload resume</button>
+</form>
+<p class="small text-muted mt-3"><i class="bi bi-lock-fill me-1"></i>Your resume is stored in private Supabase Storage. Only recruiters whose listings you applied to can view it.</p>
+</div></div>
+{% endblock %}

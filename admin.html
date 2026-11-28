@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h2 class="mb-3">Admin panel</h2>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card cc-stat"><div class="n">{{ stats.students }}</div><div class="cc-meta">Students</div></div></div>
+  <div class="col-6 col-md-3"><div class="card cc-stat"><div class="n">{{ stats.recruiters }}</div><div class="cc-meta">Recruiters</div></div></div>
+  <div class="col-6 col-md-3"><div class="card cc-stat"><div class="n">{{ stats.live }}</div><div class="cc-meta">Live listings</div></div></div>
+  <div class="col-6 col-md-3"><div class="card cc-stat"><div class="n">{{ stats.apps }}</div><div class="cc-meta">Applications</div></div></div>
+</div>
+
+<div class="card card-body p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div><h5 class="mb-1"><i class="bi bi-database-fill-gear me-2"></i>Supabase connection</h5>
+      <div class="cc-meta">Project: <a href="{{ SB.url }}" target="_blank" rel="noopener noreferrer">{{ SB.url }}</a> &middot; Bucket: <code>{{ SB.bucket }}</code> &middot; Key type: <span class="badge bg-{{ 'success' if SB.key_kind == 'secret' else 'warning text-dark' }}">{{ SB.key_kind }}</span></div></div>
+    <form method="post" action="{{ url_for('admin_supabase_check') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn btn-primary"><i class="bi bi-plug me-1"></i>Test connection</button></form>
+  </div>
+  {% if SB.key_kind != 'secret' %}<div class="alert alert-warning small mt-3 mb-3"><b>Security warning:</b> the app is using a publishable key. For uploads to work, <code>supabase_setup.sql</code> lets that key read every resume in the bucket, so anyone who has the key can download all student resumes without logging in. Acceptable for a demo with fake data. Before real students use this, set <code>SUPABASE_KEY</code> to your <b>secret</b> key on the server and delete the two storage policies.</div>{% endif %}
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    {% for label, href in SB.links.items() %}<a class="btn btn-sm btn-outline-secondary" href="{{ href }}" target="_blank" rel="noopener noreferrer">{{ label }} <i class="bi bi-box-arrow-up-right"></i></a>{% endfor %}
+  </div>
+</div>
+
+<h4 class="mt-4">Listings awaiting approval</h4>
+{% for o in pending %}
+<div class="card mb-3"><div class="card-body">
+  <h5>{{ o.title }} <small class="text-muted">&middot; {{ o.company_name }} {% if not o.verified %}<span class="badge bg-danger">company NOT verified</span>{% endif %}</small></h5>
+  <p style="white-space: pre-line" class="mb-1">{{ o.description }}</p>
+  <div class="small text-muted">{{ KINDS[o.kind] }} &middot; {{ MODES[o.work_mode] }} &middot; {{ o.location }} &middot; skills: {{ o.skills }} &middot; degrees: {{ o.degrees or 'any' }} &middot; deadline {{ o.deadline }} &middot; stipend: {{ o.stipend }} {% if o.apply_url %}&middot; external: {{ o.apply_url }}{% endif %}</div>
+  <form method="post" action="{{ url_for('admin_listing', pk=o.id) }}" class="mt-2 d-flex gap-2"><input type="hidden" name="csrf" value="{{ csrf() }}">
+    <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+    <button name="action" value="reject" class="btn btn-sm btn-danger">Reject</button></form>
+</div></div>
+{% else %}<p class="text-muted">None pending.</p>{% endfor %}
+
+<h4 class="mt-4">Companies</h4>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th class="ps-4">Company</th><th>Owner</th><th>Website</th><th>Verified</th><th></th></tr></thead><tbody>
+{% for c in companies %}
+<tr><td class="ps-4">{{ c.name }}<br><span class="small text-muted">{{ (c.description or '')[:80] }}</span></td><td>{{ c.email }}</td><td>{{ c.website }}</td>
+<td>{% if c.verified %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+<td class="pe-4"><form method="post" action="{{ url_for('admin_company', pk=c.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}">
+{% if c.verified %}<button name="action" value="unverify" class="btn btn-sm btn-outline-danger">Remove verification</button>
+{% else %}<button name="action" value="verify" class="btn btn-sm btn-success">Verify</button>{% endif %}</form></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted text-center py-4">No companies.</td></tr>{% endfor %}
+</tbody></table></div></div>
+
+<h4 class="mt-4">Users</h4>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th class="ps-4">Name</th><th>Email</th><th>Role</th><th>Active</th><th></th></tr></thead><tbody>
+{% for u in users %}
+<tr><td class="ps-4">{{ u.name }}</td><td>{{ u.email }}</td><td class="text-capitalize">{{ u.role }}</td><td>{% if u.active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-danger">Suspended</span>{% endif %}</td>
+<td class="pe-4"><form method="post" action="{{ url_for('admin_user', pk=u.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}">
+<button class="btn btn-sm btn-outline-secondary">{{ 'Suspend' if u.active else 'Reactivate' }}</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted text-center py-4">No users yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+
+<h4 class="mt-4">Recent admin actions</h4>
+<ul class="small">{% for a in log %}<li>{{ a.at }} &mdash; {{ a.email }}: {{ a.action }} #{{ a.target }}</li>{% else %}<li class="text-muted">None yet.</li>{% endfor %}</ul>
+{% endblock %}

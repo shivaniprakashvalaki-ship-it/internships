@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Career guide{% endblock %}
+{% block content %}
+<h2 class="mb-1">Career guide</h2>
+<p class="text-muted mb-4">The skills employers commonly ask for in entry-level roles. Learning these improves your chances; it does not guarantee a job.</p>
+<div class="row g-3">
+{% for role, skills, tip in CAREER_GUIDE %}
+  <div class="col-md-6"><div class="card card-body h-100 card-hover p-4">
+    <h5>{{ role }}</h5>
+    <div class="mb-2">{% for sk in skills.split(',') %}<span class="cc-skill">{{ sk.strip() }}</span>{% endfor %}</div>
+    <p class="mb-3 text-muted">{{ tip }}</p>
+    <a class="btn btn-sm btn-outline-primary align-self-start" href="{{ url_for('home', q=skills.split(',')[0].strip()) }}">Find {{ role }} openings <i class="bi bi-arrow-right"></i></a>
+  </div></div>
+{% endfor %}
+</div>
+{% endblock %}

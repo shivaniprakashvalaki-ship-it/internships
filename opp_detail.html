@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ o.title }} at {{ o.company_name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{{ url_for('home') }}">Browse</a></li><li class="breadcrumb-item active" aria-current="page">{{ o.title }}</li></ol></nav>
+<div class="row g-4"><div class="col-lg-8">
+  <div class="card card-body p-4 mb-3">
+    <div class="d-flex gap-3 align-items-center mb-3">
+      <span class="cc-co lg" style="background:hsl({{ o.company_name|hue }},62%,44%)">{{ o.company_name|initials }}</span>
+      <div><h2 class="mb-1 h3">{{ o.title }}</h2>
+        <div class="cc-meta">{{ o.company_name }} <span class="badge text-bg-success ms-1"><i class="bi bi-patch-check-fill"></i> Verified company</span>
+          {% if o.is_sample %}<span class="badge bg-warning text-dark ms-1">Sample listing</span>{% endif %}</div></div>
+    </div>
+    <div class="row g-3 py-3 border-top border-bottom mb-3">
+      <div class="col-6 col-md-3"><div class="cc-meta">Type</div><div class="fw-semibold">{{ KINDS[o.kind] }}</div></div>
+      <div class="col-6 col-md-3"><div class="cc-meta">Work mode</div><div class="fw-semibold">{{ MODES[o.work_mode] }}{% if o.location %}, {{ o.location }}{% endif %}</div></div>
+      <div class="col-6 col-md-3"><div class="cc-meta">Stipend / salary</div><div class="fw-semibold">{{ o.stipend or 'Not specified' }}</div></div>
+      <div class="col-6 col-md-3"><div class="cc-meta">Apply before</div><div class="fw-semibold {% if o.deadline|urgent %}text-danger{% endif %}">{{ o.deadline }}</div><div class="cc-meta">{{ o.deadline|days_left }}</div></div>
+    </div>
+    <h5>About the role</h5>
+    <p style="white-space: pre-line">{{ o.description }}</p>
+    <h5 class="mt-3">Requirements</h5>
+    <ul class="mb-3">
+      <li><b>Eligible degrees:</b> {{ o.degrees or 'Any' }}</li>
+      <li><b>Experience:</b> {% if o.fresher_only %}Freshers only{% else %}Open to experienced candidates{% endif %}</li>
+      {% if o.duration %}<li><b>Duration:</b> {{ o.duration }}</li>{% endif %}
+    </ul>
+    <div>{% for sk in o.skills.split(',') %}{% if sk.strip() %}<span class="cc-skill">{{ sk.strip() }}</span>{% endif %}{% endfor %}</div>
+  </div>
+  {% if o.company_desc %}<div class="card card-body p-4"><h5>About {{ o.company_name }}</h5><p class="mb-2">{{ o.company_desc }}</p>
+    {% if o.company_website %}<a href="{{ o.company_website }}" rel="noopener noreferrer nofollow" target="_blank"><i class="bi bi-box-arrow-up-right"></i> {{ o.company_website }}</a>{% endif %}</div>{% endif %}
+</div>
+<div class="col-lg-4"><div class="card card-body p-4 position-sticky" style="top:88px">
+  {% if is_student %}
+    <div class="d-flex justify-content-between align-items-end mb-1"><h5 class="mb-0">Your match</h5><span class="fs-3 fw-bold text-primary">{{ m.score }}%</span></div>
+    <div class="progress mb-3" style="height:8px"><div class="progress-bar" style="width:{{ m.score }}%"></div></div>
+    {% if m.eligible %}<div class="alert alert-success py-2 small"><i class="bi bi-check-circle-fill me-1"></i>You meet the mandatory criteria.</div>
+    {% else %}<div class="alert alert-danger py-2 small"><i class="bi bi-x-circle-fill me-1"></i>Not eligible:
+      {% if not m.edu_ok %}your degree is not in the allowed list. {% endif %}
+      {% if not m.exp_ok %}this role is for freshers only.{% endif %}</div>{% endif %}
+    {% if m.missing %}<p class="small">Skills you are missing:</p><div class="mb-3">{% for sk in m.missing %}<span class="cc-skill">{{ sk }}</span>{% endfor %}</div>{% endif %}
+    {% if application %}
+      <div class="alert alert-info py-2 mb-0">Applied &middot; status: <b>{{ APP_STATUS[application.status] }}</b></div>
+    {% elif o.apply_url %}
+      <p class="small text-muted">External application: on the company's own site and NOT tracked by CareerConnect.</p>
+      <a class="btn btn-primary w-100" href="{{ o.apply_url }}" target="_blank" rel="noopener noreferrer nofollow">Apply on company site <i class="bi bi-box-arrow-up-right"></i></a>
+    {% elif o.is_sample %}
+      <div class="alert alert-warning py-2 small mb-0">Sample listing for demonstration &mdash; applications are disabled. You can still save it.</div>
+    {% elif m.eligible %}
+      <form method="post" action="{{ url_for('apply', pk=o.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn btn-primary btn-lg w-100">Apply now</button></form>
+    {% endif %}
+    <form method="post" action="{{ url_for('toggle_save', pk=o.id) }}" class="mt-2"><input type="hidden" name="csrf" value="{{ csrf() }}">
+      <button class="btn btn-outline-secondary w-100"><i class="bi {% if is_saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-1"></i>{% if is_saved %}Remove from saved{% else %}Save for later{% endif %}</button></form>
+  {% elif user %}
+    <h5>Want to apply?</h5><p class="mb-0 text-muted">Log in with a student account to apply for this opportunity.</p>
+  {% else %}
+    <h5>Interested?</h5><p class="text-muted">Create a free student account to see your match score and apply.</p>
+    <a class="btn btn-primary w-100 mb-2" href="{{ url_for('register') }}">Sign up free</a>
+    <a class="btn btn-outline-secondary w-100" href="{{ url_for('login', next=request.path) }}">Log in</a>
+  {% endif %}
+</div></div></div>
+{% endblock %}
